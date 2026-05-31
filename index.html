@@ -1,0 +1,1352 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>BAC ORAL – Révisions Express</title>
+<link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,700;0,900;1,700&family=IBM+Plex+Mono:wght@400;600&family=DM+Sans:wght@300;400;500&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #0a0a0f;
+    --surface: #12121a;
+    --card: #1a1a26;
+    --border: #2a2a40;
+    --accent: #e8c547;
+    --accent2: #7b6ef6;
+    --accent3: #4ecdc4;
+    --danger: #ff6b6b;
+    --text: #e8e8f0;
+    --muted: #888899;
+    --roman: #e8c547;
+    --poesie: #4ecdc4;
+    --idees: #a78bfa;
+    --theatre: #f97316;
+    --livre: #ff6b9d;
+  }
+
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+
+  body {
+    background: var(--bg);
+    color: var(--text);
+    font-family: 'DM Sans', sans-serif;
+    min-height: 100vh;
+    overflow-x: hidden;
+  }
+
+  /* NOISE TEXTURE */
+  body::before {
+    content: '';
+    position: fixed;
+    inset: 0;
+    background-image: url("data:image/svg+xml,%3Csvg viewBox='0 0 256 256' xmlns='http://www.w3.org/2000/svg'%3E%3Cfilter id='n'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='4' stitchTiles='stitch'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23n)' opacity='0.04'/%3E%3C/svg%3E");
+    pointer-events: none;
+    z-index: 0;
+    opacity: 0.3;
+  }
+
+  /* HEADER */
+  header {
+    position: sticky; top: 0; z-index: 100;
+    background: rgba(10,10,15,0.92);
+    backdrop-filter: blur(20px);
+    border-bottom: 1px solid var(--border);
+    padding: 0 2rem;
+    display: flex; align-items: center; gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .logo {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.1rem;
+    font-weight: 900;
+    color: var(--accent);
+    letter-spacing: -0.02em;
+    padding: 1rem 0;
+    white-space: nowrap;
+  }
+
+  .logo span { color: var(--muted); font-weight: 400; font-style: italic; }
+
+  nav {
+    display: flex; gap: 0.25rem; flex-wrap: wrap; padding: 0.75rem 0;
+  }
+
+  nav button {
+    background: transparent;
+    border: 1px solid transparent;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    font-weight: 600;
+    letter-spacing: 0.05em;
+    padding: 0.35rem 0.75rem;
+    border-radius: 4px;
+    cursor: pointer;
+    transition: all 0.2s;
+    text-transform: uppercase;
+  }
+
+  nav button:hover { color: var(--text); border-color: var(--border); }
+  nav button.active { color: var(--bg); border-color: transparent; }
+  nav button.cat-roman.active { background: var(--roman); }
+  nav button.cat-poesie.active { background: var(--poesie); }
+  nav button.cat-idees.active { background: var(--idees); }
+  nav button.cat-theatre.active { background: var(--theatre); }
+  nav button.cat-livre.active { background: var(--livre); }
+  nav button.cat-all.active { background: var(--accent2); }
+
+  .timer-badge {
+    margin-left: auto;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.85rem;
+    color: var(--danger);
+    background: rgba(255,107,107,0.12);
+    border: 1px solid rgba(255,107,107,0.3);
+    padding: 0.4rem 0.8rem;
+    border-radius: 6px;
+    animation: pulse 2s infinite;
+    white-space: nowrap;
+  }
+
+  @keyframes pulse { 0%,100% { opacity:1 } 50% { opacity:0.6 } }
+
+  /* MAIN */
+  main {
+    max-width: 1300px;
+    margin: 0 auto;
+    padding: 2rem;
+    position: relative; z-index: 1;
+  }
+
+  /* SECTION TITLE */
+  .section-title {
+    font-family: 'Playfair Display', serif;
+    font-size: 2rem;
+    font-weight: 900;
+    margin-bottom: 1.5rem;
+    display: flex; align-items: center; gap: 1rem;
+  }
+
+  .section-title::after {
+    content: '';
+    flex: 1;
+    height: 1px;
+    background: var(--border);
+  }
+
+  /* LIVRE SECTION */
+  #livre-section {
+    margin-bottom: 3rem;
+  }
+
+  .livre-grid {
+    display: grid;
+    grid-template-columns: 1fr 1fr;
+    gap: 1rem;
+  }
+
+  @media (max-width: 700px) { .livre-grid { grid-template-columns: 1fr; } }
+
+  .livre-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 1.5rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s, border-color 0.2s;
+  }
+
+  .livre-card:hover { transform: translateY(-2px); border-color: var(--livre); }
+
+  .livre-card::before {
+    content: '';
+    position: absolute;
+    top: 0; left: 0; right: 0;
+    height: 3px;
+    background: var(--livre);
+  }
+
+  .livre-card h3 {
+    font-family: 'Playfair Display', serif;
+    font-size: 1rem;
+    font-weight: 700;
+    color: var(--livre);
+    margin-bottom: 0.75rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+
+  .livre-card p, .livre-card li {
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: #c8c8d8;
+  }
+
+  .livre-card ul { padding-left: 1rem; }
+  .livre-card li { margin-bottom: 0.3rem; }
+
+  .big-livre-card {
+    grid-column: 1 / -1;
+  }
+
+  .bac-tips {
+    display: flex; flex-wrap: wrap; gap: 0.5rem; margin-top: 0.75rem;
+  }
+
+  .tip-pill {
+    background: rgba(255,107,157,0.1);
+    border: 1px solid rgba(255,107,157,0.3);
+    color: var(--livre);
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.72rem;
+    padding: 0.3rem 0.6rem;
+    border-radius: 20px;
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .tip-pill:hover { background: rgba(255,107,157,0.2); }
+
+  /* TEXTS GRID */
+  #texts-section { }
+
+  .texts-grid {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(340px, 1fr));
+    gap: 1rem;
+  }
+
+  .text-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    overflow: hidden;
+    transition: transform 0.2s, box-shadow 0.2s;
+    cursor: pointer;
+    display: flex; flex-direction: column;
+  }
+
+  .text-card:hover { transform: translateY(-3px); box-shadow: 0 8px 32px rgba(0,0,0,0.4); }
+  .text-card.hidden { display: none; }
+
+  .card-header {
+    padding: 1rem 1.25rem 0.75rem;
+    border-bottom: 1px solid var(--border);
+    display: flex; align-items: flex-start; gap: 0.75rem;
+  }
+
+  .text-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    font-weight: 600;
+    letter-spacing: 0.08em;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    white-space: nowrap;
+    margin-top: 2px;
+    flex-shrink: 0;
+  }
+
+  .num-roman { background: rgba(232,197,71,0.15); color: var(--roman); }
+  .num-poesie { background: rgba(78,205,196,0.15); color: var(--poesie); }
+  .num-idees { background: rgba(167,139,250,0.15); color: var(--idees); }
+  .num-theatre { background: rgba(249,115,22,0.15); color: var(--theatre); }
+
+  .card-header-info { flex: 1; }
+
+  .card-oeuvre {
+    font-family: 'Playfair Display', serif;
+    font-style: italic;
+    font-size: 0.9rem;
+    font-weight: 700;
+    line-height: 1.3;
+    margin-bottom: 0.2rem;
+  }
+
+  .card-auteur {
+    font-size: 0.75rem;
+    color: var(--muted);
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .card-titre {
+    font-size: 0.8rem;
+    color: var(--muted);
+    margin-top: 0.15rem;
+  }
+
+  .card-body {
+    padding: 1rem 1.25rem;
+    flex: 1;
+  }
+
+  .card-body .tag {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-weight: 600;
+    margin-bottom: 0.5rem;
+    display: block;
+  }
+
+  .card-body .main-idea {
+    font-size: 0.875rem;
+    line-height: 1.6;
+    color: #c8c8d8;
+    margin-bottom: 0.75rem;
+  }
+
+  .card-body .procedes-title {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.65rem;
+    text-transform: uppercase;
+    letter-spacing: 0.06em;
+    color: var(--muted);
+    margin-bottom: 0.4rem;
+  }
+
+  .procedes-list {
+    display: flex; flex-wrap: wrap; gap: 0.35rem;
+  }
+
+  .procede-tag {
+    font-size: 0.72rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 4px;
+    border: 1px solid;
+    font-family: 'IBM Plex Mono', monospace;
+  }
+
+  .p-roman { border-color: rgba(232,197,71,0.3); color: var(--roman); background: rgba(232,197,71,0.06); }
+  .p-poesie { border-color: rgba(78,205,196,0.3); color: var(--poesie); background: rgba(78,205,196,0.06); }
+  .p-idees { border-color: rgba(167,139,250,0.3); color: var(--idees); background: rgba(167,139,250,0.06); }
+  .p-theatre { border-color: rgba(249,115,22,0.3); color: var(--theatre); background: rgba(249,115,22,0.06); }
+
+  .card-footer {
+    padding: 0.75rem 1.25rem;
+    border-top: 1px solid var(--border);
+    display: flex; gap: 0.5rem; flex-wrap: wrap;
+  }
+
+  .footer-pill {
+    font-size: 0.7rem;
+    padding: 0.2rem 0.5rem;
+    border-radius: 20px;
+    background: rgba(255,255,255,0.04);
+    color: var(--muted);
+    border: 1px solid var(--border);
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    position: fixed; inset: 0;
+    background: rgba(0,0,0,0.8);
+    backdrop-filter: blur(8px);
+    z-index: 1000;
+    display: none; align-items: center; justify-content: center;
+    padding: 1rem;
+  }
+
+  .modal-overlay.open { display: flex; }
+
+  .modal {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    max-width: 680px;
+    width: 100%;
+    max-height: 90vh;
+    overflow-y: auto;
+    position: relative;
+  }
+
+  .modal-top {
+    padding: 1.5rem;
+    border-bottom: 1px solid var(--border);
+    position: sticky; top: 0;
+    background: var(--surface);
+    border-radius: 16px 16px 0 0;
+    display: flex; align-items: flex-start; justify-content: space-between;
+  }
+
+  .modal-close {
+    background: var(--card);
+    border: 1px solid var(--border);
+    color: var(--muted);
+    width: 32px; height: 32px;
+    border-radius: 50%;
+    cursor: pointer;
+    font-size: 1.1rem;
+    display: flex; align-items: center; justify-content: center;
+    flex-shrink: 0;
+    transition: all 0.2s;
+  }
+
+  .modal-close:hover { color: var(--text); border-color: var(--text); }
+
+  .modal-body { padding: 1.5rem; }
+
+  .modal-section { margin-bottom: 1.5rem; }
+
+  .modal-section h4 {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+    color: var(--muted);
+    margin-bottom: 0.6rem;
+    display: flex; align-items: center; gap: 0.5rem;
+  }
+
+  .modal-section h4::after { content: ''; flex:1; height:1px; background: var(--border); }
+
+  .modal-section p, .modal-section li {
+    font-size: 0.9rem;
+    line-height: 1.7;
+    color: #c8c8d8;
+  }
+
+  .modal-section ul { padding-left: 1.2rem; }
+  .modal-section li { margin-bottom: 0.4rem; }
+
+  .question-box {
+    background: rgba(232,197,71,0.06);
+    border: 1px solid rgba(232,197,71,0.2);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    margin-bottom: 0.5rem;
+  }
+
+  .question-box p {
+    font-size: 0.85rem;
+    color: var(--accent);
+  }
+
+  .answer-box {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 0.75rem 1rem;
+    margin-top: -0.25rem;
+    margin-bottom: 0.75rem;
+    display: none;
+  }
+
+  .answer-box.open { display: block; }
+  .answer-box p { font-size: 0.85rem; color: #c8c8d8; }
+
+  .reveal-btn {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    background: transparent;
+    border: 1px solid var(--border);
+    color: var(--muted);
+    padding: 0.25rem 0.6rem;
+    border-radius: 4px;
+    cursor: pointer;
+    margin-top: 0.3rem;
+    transition: all 0.2s;
+  }
+
+  .reveal-btn:hover { border-color: var(--accent); color: var(--accent); }
+
+  /* PROGRESS BAR */
+  .progress-bar-wrap {
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 8px;
+    padding: 1rem 1.5rem;
+    margin-bottom: 2rem;
+    display: flex; align-items: center; gap: 1.5rem;
+    flex-wrap: wrap;
+  }
+
+  .progress-label {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    color: var(--muted);
+    white-space: nowrap;
+  }
+
+  .progress-track {
+    flex: 1; min-width: 150px;
+    height: 6px;
+    background: var(--border);
+    border-radius: 3px;
+    overflow: hidden;
+  }
+
+  .progress-fill {
+    height: 100%;
+    background: linear-gradient(90deg, var(--accent2), var(--accent));
+    border-radius: 3px;
+    transition: width 0.5s ease;
+  }
+
+  .progress-count {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--accent);
+    font-weight: 600;
+  }
+
+  /* FLASHCARD MODE */
+  #flashcard-section {
+    display: none;
+  }
+
+  #flashcard-section.active { display: block; }
+
+  .flashcard-wrap {
+    max-width: 600px; margin: 0 auto;
+    text-align: center;
+  }
+
+  .flashcard {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 20px;
+    padding: 3rem 2rem;
+    min-height: 280px;
+    display: flex; flex-direction: column;
+    align-items: center; justify-content: center;
+    gap: 1rem;
+    margin-bottom: 1.5rem;
+    cursor: pointer;
+    transition: transform 0.3s;
+    position: relative;
+    overflow: hidden;
+  }
+
+  .flashcard:hover { transform: scale(1.01); }
+
+  .flashcard .fc-num {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    text-transform: uppercase;
+    letter-spacing: 0.08em;
+  }
+
+  .flashcard .fc-question {
+    font-family: 'Playfair Display', serif;
+    font-size: 1.3rem;
+    font-weight: 700;
+    line-height: 1.5;
+    color: var(--text);
+  }
+
+  .flashcard .fc-answer {
+    font-size: 0.9rem;
+    color: #c8c8d8;
+    line-height: 1.7;
+    display: none;
+    border-top: 1px solid var(--border);
+    padding-top: 1rem;
+    width: 100%;
+    text-align: left;
+  }
+
+  .flashcard.revealed .fc-answer { display: block; }
+  .flashcard.revealed { border-color: var(--accent2); }
+
+  .fc-hint {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    color: var(--muted);
+    margin-bottom: 1rem;
+  }
+
+  .fc-nav {
+    display: flex; gap: 0.75rem; justify-content: center;
+  }
+
+  .fc-btn {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.8rem;
+    font-weight: 600;
+    padding: 0.6rem 1.5rem;
+    border-radius: 8px;
+    border: 1px solid var(--border);
+    cursor: pointer;
+    transition: all 0.2s;
+    background: var(--card);
+    color: var(--text);
+  }
+
+  .fc-btn:hover { border-color: var(--accent2); color: var(--accent2); }
+  .fc-btn.primary { background: var(--accent2); border-color: var(--accent2); color: white; }
+  .fc-btn.primary:hover { background: #6a5ee0; }
+
+  .fc-counter {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.8rem;
+    color: var(--muted);
+    text-align: center;
+    margin-bottom: 1rem;
+  }
+
+  /* MODE TABS */
+  .mode-tabs {
+    display: flex; gap: 0.5rem; margin-bottom: 2rem;
+  }
+
+  .mode-tab {
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.75rem;
+    font-weight: 600;
+    text-transform: uppercase;
+    letter-spacing: 0.05em;
+    padding: 0.5rem 1rem;
+    border: 1px solid var(--border);
+    border-radius: 6px;
+    background: transparent;
+    color: var(--muted);
+    cursor: pointer;
+    transition: all 0.2s;
+  }
+
+  .mode-tab.active { background: var(--accent2); border-color: var(--accent2); color: white; }
+
+  /* CATEGORY STRIPE */
+  .cat-stripe {
+    display: flex; align-items: center; gap: 0.5rem;
+    margin-bottom: 0.75rem;
+    font-family: 'IBM Plex Mono', monospace;
+    font-size: 0.7rem;
+    letter-spacing: 0.06em;
+    text-transform: uppercase;
+    font-weight: 600;
+  }
+
+  .cat-dot { width: 8px; height: 8px; border-radius: 50%; }
+
+  /* scrollbar */
+  ::-webkit-scrollbar { width: 6px; }
+  ::-webkit-scrollbar-track { background: var(--bg); }
+  ::-webkit-scrollbar-thumb { background: var(--border); border-radius: 3px; }
+</style>
+</head>
+<body>
+
+<header>
+  <div class="logo">BAC ORAL <span>— Révisions Express</span></div>
+  <nav>
+    <button class="cat-all active" onclick="filterCards('all', this)">Tout</button>
+    <button class="cat-livre" onclick="filterCards('livre', this)">📚 Mon Livre</button>
+    <button class="cat-roman" onclick="filterCards('roman', this)">Roman</button>
+    <button class="cat-poesie" onclick="filterCards('poesie', this)">Poésie</button>
+    <button class="cat-idees" onclick="filterCards('idees', this)">Idées</button>
+    <button class="cat-theatre" onclick="filterCards('theatre', this)">Théâtre</button>
+  </nav>
+  <div class="timer-badge">⏰ ORAL DEMAIN</div>
+</header>
+
+<main>
+
+  <!-- MODE TABS -->
+  <div class="mode-tabs">
+    <button class="mode-tab active" onclick="setMode('cards', this)">🃏 Fiches Textes</button>
+    <button class="mode-tab" onclick="setMode('flash', this)">⚡ Flashcards</button>
+  </div>
+
+  <!-- CARDS MODE -->
+  <div id="cards-mode">
+
+    <!-- MON LIVRE -->
+    <section id="livre-section">
+      <div class="section-title" style="color:var(--livre)">📚 Mon Livre — <em>Les Belles Vies</em></div>
+      <div class="livre-grid">
+
+        <div class="livre-card big-livre-card">
+          <h3>🔑 Présentation Rapide (3 min)</h3>
+          <p>Voici le plan pour l'oral : <strong>Auteur → Résumé → Ce que j'ai aimé → Ce que je n'ai pas aimé → Lien avec le parcours</strong></p>
+          <div class="bac-tips">
+            <span class="tip-pill" onclick="toggleExpand('plan-detail')">▶ Voir le plan détaillé</span>
+          </div>
+          <div id="plan-detail" style="display:none; margin-top:1rem;">
+            <ul>
+              <li><strong style="color:var(--livre)">Auteur :</strong> Benoît Minville — romancier français né en 1978 à Paris. Spécialiste du roman jeunesse ancré dans la France rurale (notamment la Nièvre). Surnommé "l'écrivain qui fait lire les adolescents" (La Grande Librairie).</li>
+              <li><strong style="color:var(--livre)">Résumé :</strong> Vasco et Djib, deux adolescents de banlieue parisienne inséparables, se retrouvent au commissariat après une bagarre qui a mal tourné. Leurs parents les envoient passer l'été dans la Nièvre, chez "Tonton" et "Tata", une famille qui accueille des enfants de la DDASS. Ce qui s'annonce comme une punition devient un été inoubliable : rencontres, premiers amours, confrontations avec Dylan l'écorché, et découverte d'un mode de vie radicalement différent au contact de la nature et de la campagne.</li>
+              <li><strong style="color:var(--livre)">Personnages clés :</strong> Vasco (narrateur principal, banlieusard curieux), Djib (son meilleur ami, passe en Première S), Dylan (adolescent "écorché" de la maisonnée, personnage dur à apprivoiser), Chloé (la grande sœur, figure protectrice), Tonton (figure paternelle charismatique et sage, passionné de westerns et de travail manuel).</li>
+              <li><strong style="color:var(--livre)">Thèmes principaux :</strong> L'amitié et la fraternité choisie, la marge sociale (banlieue vs campagne), la construction de soi à l'adolescence, les premiers amours, la découverte de la nature, la famille recomposée.</li>
+            </ul>
+          </div>
+        </div>
+
+        <div class="livre-card">
+          <h3>❤️ Ce que j'ai aimé</h3>
+          <ul>
+            <li>L'authenticité des personnages — Vasco, Djib et Dylan sont profondément vrais, sans caricature.</li>
+            <li>La plume vive et alerte de Minville : le roman se lit d'une traite, on est immédiatement embarqué.</li>
+            <li>La façon dont l'auteur montre la transformation sans la forcer — le changement arrive naturellement, par les expériences.</li>
+            <li>Le personnage de Tonton : une figure de sagesse discrète, jamais moralisatrice.</li>
+            <li>L'atmosphère de l'été à la campagne — on sent le soleil, la rivière, les après-midis libres.</li>
+          </ul>
+        </div>
+
+        <div class="livre-card">
+          <h3>💔 Ce que je n'ai pas aimé</h3>
+          <ul>
+            <li>Le début peut sembler convenu : deux ados de banlieue envoyés à la campagne comme punition — un schéma narratif déjà vu.</li>
+            <li>Certains conflits (les "péquenots" du coin contre les Parisiens) restent en surface et auraient pu être davantage développés.</li>
+            <li>La fin, bien que positive, est peut-être un peu trop lisse — la réalité du retour en banlieue est à peine effleurée.</li>
+          </ul>
+        </div>
+
+        <div class="livre-card">
+          <h3>🔗 Lien avec le parcours</h3>
+          <p style="margin-bottom:0.6rem"><strong style="color:var(--livre)">Parcours : « Personnages en marge et plaisirs du romanesque »</strong></p>
+          <ul>
+            <li><strong>Personnages en marge :</strong> Vasco et Djib sont marginaux socialement (banlieue, DDASS, fiche de police) ; Dylan est en marge psychologiquement (ses "démons", son isolement). Tonton lui-même vit à l'écart de la société urbaine dominante.</li>
+            <li><strong>Plaisirs du romanesque :</strong> suspense (l'été va-t-il changer quelque chose ?), identification forte aux personnages, portraits vivants, premières amours, aventures estivales — tous les ingrédients du romanesque populaire.</li>
+            <li><strong>Lien avec Manon Lescaut :</strong> Comme Des Grieux, Vasco est un personnage en quête d'une autre vie que celle à laquelle il semble destiné. La rencontre avec l'altérité transforme radicalement les protagonistes dans les deux romans.</li>
+            <li>Minville dit lui-même : "même les existences les plus chaotiques peuvent devenir de belles vies… au moins le temps d'un été."</li>
+          </ul>
+        </div>
+
+        <div class="livre-card">
+          <h3>💡 Phrases à placer à l'oral</h3>
+          <ul>
+            <li>"Ce roman m'a touché(e) parce qu'il montre que la marge n'est pas une fatalité — un été peut tout changer."</li>
+            <li>"Minville ne juge jamais ses personnages : il les observe avec une neutralité bienveillante, comme une photo."</li>
+            <li>"Le titre est à la fois une promesse et une question : ces 'belles vies', est-ce vraiment possible pour des adolescents comme Vasco et Djib ?"</li>
+            <li>"Ce que j'ai trouvé remarquable, c'est que le romanesque naît ici du quotidien le plus simple : pêcher, faire du vélo, préparer le repas."</li>
+            <li>"Dylan est le vrai personnage en marge du roman — plus radical, plus blessé que les autres."</li>
+          </ul>
+        </div>
+
+        <div class="livre-card">
+          <h3>❓ Questions possibles de l'examinateur</h3>
+          <ul>
+            <li>"Quel personnage vous a le plus touché(e) et pourquoi ?" → Dylan ou Tonton sont de bons choix à développer.</li>
+            <li>"En quoi ce roman illustre-t-il le plaisir du romanesque ?"</li>
+            <li>"Comment la marginalité est-elle représentée dans ce roman ?"</li>
+            <li>"Quelle est la vision de l'adolescence que propose Minville ?"</li>
+            <li>"Faites un lien entre votre livre et un des textes au programme." → Lien naturel avec Manon Lescaut (personnages en marge, transformation par la rencontre).</li>
+            <li>"En quoi la nature joue-t-elle un rôle dans ce roman ?" → Lien possible avec le parcours Nature et intimité (Dorion).</li>
+          </ul>
+        </div>
+
+      </div>
+    </section>
+
+    <!-- TEXTS -->
+    <section id="texts-section">
+      <div class="section-title" style="color:var(--text)">📜 Les 15 Textes</div>
+
+      <!-- PROGRESS -->
+      <div class="progress-bar-wrap">
+        <span class="progress-label">Textes vus :</span>
+        <div class="progress-track"><div class="progress-fill" id="progressFill" style="width:0%"></div></div>
+        <span class="progress-count" id="progressCount">0 / 15</span>
+        <button onclick="resetProgress()" style="font-family:'IBM Plex Mono',monospace;font-size:0.7rem;background:transparent;border:1px solid var(--border);color:var(--muted);padding:0.3rem 0.6rem;border-radius:4px;cursor:pointer;">Reset</button>
+      </div>
+
+      <div class="texts-grid" id="textsGrid">
+        <!-- CARDS INJECTED BY JS -->
+      </div>
+    </section>
+
+  </div><!-- end cards-mode -->
+
+  <!-- FLASHCARD MODE -->
+  <div id="flashcard-section">
+    <div class="flashcard-wrap">
+      <div class="fc-counter" id="fcCounter">Carte 1 / 20</div>
+      <div class="flashcard" id="flashcard" onclick="revealFlashcard()">
+        <div class="fc-num" id="fcNum">TEXTE 1</div>
+        <div class="fc-question" id="fcQuestion">Chargement...</div>
+        <div class="fc-answer" id="fcAnswer"></div>
+      </div>
+      <p class="fc-hint">Clique sur la carte pour révéler la réponse</p>
+      <div class="fc-nav">
+        <button class="fc-btn" onclick="prevCard()">← Précédent</button>
+        <button class="fc-btn primary" onclick="nextCard()">Suivant →</button>
+      </div>
+    </div>
+  </div>
+
+</main>
+
+<!-- MODAL -->
+<div class="modal-overlay" id="modal" onclick="closeModal(event)">
+  <div class="modal" id="modalContent">
+    <div class="modal-top">
+      <div>
+        <div id="modalTitle" style="font-family:'Playfair Display',serif;font-style:italic;font-size:1.2rem;font-weight:700;margin-bottom:0.25rem;"></div>
+        <div id="modalMeta" style="font-family:'IBM Plex Mono',monospace;font-size:0.72rem;color:var(--muted);"></div>
+      </div>
+      <button class="modal-close" onclick="document.getElementById('modal').classList.remove('open')">✕</button>
+    </div>
+    <div class="modal-body" id="modalBody"></div>
+  </div>
+</div>
+
+<script>
+// ============================================================
+// DATA
+// ============================================================
+const texts = [
+  {
+    id: 1,
+    num: "Texte 1",
+    cat: "roman",
+    oeuvre: "Manon Lescaut",
+    auteur: "Abbé Prévost",
+    titre: "La rencontre",
+    parcours: "Personnages en marge et plaisirs du romanesque",
+    couleur: "roman",
+    idea: "Le coup de foudre du chevalier Des Grieux pour Manon, jeune fille envoyée au couvent. La rencontre transforme instantanément un jeune homme sage en amoureux éperdu, prêt à tout transgresser.",
+    procedes: ["Récit rétrospectif", "Antithèse (sagesse vs passion)", "Ironie narrative", "Focalisation interne"],
+    axes: [
+      "La naissance de la passion : le coup de foudre comme coup de foudre social",
+      "Le renversement de la raison par l'amour (éthos de Des Grieux)",
+      "Manon : personnage en marge dès l'incipit (envoyée au couvent de force)"
+    ],
+    questions: [
+      { q: "Comment Prévost présente-t-il la naissance de la passion ?", a: "Par un coup de foudre immédiat et une transformation brutale du narrateur — il passe de la sagesse à l'aveuglement en une scène, ce qui crée un effet dramatique saisissant." },
+      { q: "En quoi Manon est-elle un personnage en marge dès le début ?", a: "Elle est envoyée contre sa volonté dans un couvent pour réprimer ses penchants. Elle est donc marginalisée par sa famille même avant d'agir, ce qui souligne son statut d'irrégulière sociale." }
+    ],
+    keywords: ["coup de foudre", "transgression", "marge sociale", "passion", "récit-cadre"]
+  },
+  {
+    id: 2,
+    num: "Texte 2",
+    cat: "roman",
+    oeuvre: "Manon Lescaut",
+    auteur: "Abbé Prévost",
+    titre: "Les retrouvailles",
+    parcours: "Personnages en marge et plaisirs du romanesque",
+    couleur: "roman",
+    idea: "Des Grieux et Manon se retrouvent après une trahison. Scène de pardon déchirant : Manon pleure, Des Grieux hésite entre haine et amour. La passion reprend le dessus malgré la raison.",
+    procedes: ["Dialogue dramatique", "Oxymore (amour/haine)", "Progression dramatique", "Métaphore de la campagne nocturne"],
+    axes: [
+      "Le pardon impossible devenu inévitable : la passion comme force irrationnelle",
+      "La rhétorique de Manon : manipulatrice ou sincère ?",
+      "Le romanesque : émotions extrêmes, retournements de situation"
+    ],
+    questions: [
+      { q: "Comment le romanesque se manifeste-t-il dans cette scène ?", a: "Par l'intensité émotionnelle (larmes, imprécations), les retournements (haine → pardon), et l'écriture qui met en scène un spectacle des sentiments destiné à émouvoir le lecteur." },
+      { q: "Manon est-elle manipulatrice ou sincère ?", a: "Prévost entretient l'ambiguïté : Manon dit ne pas vouloir justifier sa perfidie, ce qui semble sincère. Mais elle sait exactement quoi dire pour reconquérir Des Grieux. Cette ambiguïté fait sa profondeur." }
+    ],
+    keywords: ["pardon", "passion", "ambiguïté", "romanesque", "manipulation"]
+  },
+  {
+    id: 3,
+    num: "Texte 3",
+    cat: "roman",
+    oeuvre: "Manon Lescaut",
+    auteur: "Abbé Prévost",
+    titre: "La mort de Manon",
+    parcours: "Personnages en marge et plaisirs du romanesque",
+    couleur: "roman",
+    idea: "Manon meurt en Louisiane, dans les bras de Des Grieux. Scène pathétique où le narrateur décrit son impuissance face à la mort. Il renonce à vivre heureux. Fin tragique du roman.",
+    procedes: ["Pathétique", "Récit au passé composé (distance)", "Silence et ellipse (je la perdis)", "Métaphore religieuse"],
+    axes: [
+      "La mort comme aboutissement de la marginalité : fin de la transgression",
+      "Le registre pathétique : comment émouvoir le lecteur ?",
+      "L'impossibilité de raconter la douleur (ellipse de la mort)"
+    ],
+    questions: [
+      { q: "Pourquoi Des Grieux dit-il 'je renonce à mener jamais une vie plus heureuse' ?", a: "C'est une forme de fidélité absolue à Manon : après sa mort, la vie sans elle n'a plus de sens. Cela montre la radicalité de la passion et donne au roman une dimension tragique." },
+      { q: "Comment Prévost représente-t-il la mort de Manon ?", a: "Par l'ellipse et le silence : 'Je la perdis ; je reçus d'elle des marques d'amour au moment même qu'elle expirait.' La mort est indicible, ce qui crée un effet poignant." }
+    ],
+    keywords: ["mort", "pathétique", "tragique", "ellipse", "fin"]
+  },
+  {
+    id: 4,
+    num: "Texte 4",
+    cat: "roman",
+    oeuvre: "L'Étranger",
+    auteur: "Albert Camus",
+    titre: "La proposition de mariage",
+    parcours: "Parcours associé — Personnages en marge",
+    couleur: "roman",
+    idea: "Meursault répond à la demande de mariage de Marie avec une indifférence totale. Il dit que 'ça lui est égal'. Son rapport au monde est celui d'un étranger à ses propres émotions — personnage absurde par excellence.",
+    procedes: ["Style neutre / blanc", "Dialogue révélateur de caractère", "Ironie par le décalage", "Focalisation interne distante"],
+    axes: [
+      "L'absurde meursaultien : l'incapacité à ressentir ce que la société attend",
+      "La marginalité morale : Meursault ne joue pas le jeu des conventions",
+      "La sincérité comme subversion : dire 'ça m'est égal' est une transgression sociale"
+    ],
+    questions: [
+      { q: "En quoi Meursault est-il un personnage en marge ?", a: "Il refuse les codes sociaux (amour, mariage, ambition) non par révolte mais par indifférence. Cette incapacité à performer les émotions attendues le rend étranger à son entourage et à la société." },
+      { q: "Qu'est-ce que l'absurde dans ce passage ?", a: "L'absurde c'est le décalage entre la gravité sociale du mariage et l'indifférence totale de Meursault. Camus montre que les rituels sociaux n'ont pas de sens en soi — seule la lucidité compte." }
+    ],
+    keywords: ["absurde", "indifférence", "marge morale", "style blanc", "Camus"]
+  },
+  {
+    id: 5,
+    num: "Texte 5",
+    cat: "poesie",
+    oeuvre: "Mes forêts",
+    auteur: "Hélène Dorion",
+    titre: "Poème inaugural",
+    parcours: "Nature et intimité",
+    couleur: "poesie",
+    idea: "Poème d'ouverture qui présente la forêt comme métaphore de la mémoire, du temps, de l'intériorité. La forêt est 'de longues traînées de temps'. Elle est vivante, intérieure, profonde.",
+    procedes: ["Métaphore filée (forêt = mémoire)", "Anaphore ('mes forêts sont')", "Images sensorielles", "Vers libres"],
+    axes: [
+      "La nature comme espace intérieur : la forêt = le moi profond",
+      "Le temps et la mémoire à travers le paysage naturel",
+      "L'écriture poétique comme exploration du monde intérieur"
+    ],
+    questions: [
+      { q: "Que symbolise la forêt dans ce poème ?", a: "La forêt symbolise à la fois le temps qui s'écoule ('longues traînées de temps'), la mémoire ('greniers peuplés de fantômes'), et l'espoir. Elle est une métaphore de la vie intérieure du sujet poétique." },
+      { q: "Comment Dorion crée-t-elle un lien entre nature et intimité ?", a: "Par la possession ('mes forêts') et les métaphores qui intériorisent le paysage : la forêt n'est pas extérieure mais constitutive du sujet. Nature et moi ne font qu'un." }
+    ],
+    keywords: ["forêt", "mémoire", "métaphore", "anaphore", "intimité"]
+  },
+  {
+    id: 6,
+    num: "Texte 6",
+    cat: "poesie",
+    oeuvre: "Mes forêts",
+    auteur: "Hélène Dorion",
+    titre: "Texte 6",
+    parcours: "Nature et intimité",
+    couleur: "poesie",
+    idea: "Poème sombre sur un 'temps de bourrasques' — le monde contemporain en crise (violence, destruction, perte de sens). La forêt 'tremble' sous nos pas. La nature est menacée comme l'est l'humanité.",
+    procedes: ["Champ lexical de la destruction", "Anaphore ('il fait un temps')", "Espace typographique fragmenté", "Ton élégiaque"],
+    axes: [
+      "La nature comme miroir de la crise humaine contemporaine",
+      "L'urgence écologique et existentielle dans la poésie",
+      "La fragmentation formelle comme reflet du chaos du monde"
+    ],
+    questions: [
+      { q: "Comment la forme du poème reflète-t-elle son contenu ?", a: "La typographie fragmentée, les espaces dans les vers, le refrain 'il fait un temps...' créent une impression de désordre et d'urgence qui correspond au chaos décrit (séismes, chutes, éboulis)." },
+      { q: "Quel est le rôle du poète dans ce texte ?", a: "'Mon chant soulève la poussière / de spectacles muets' — le poète témoigne, il essaie de faire parler ce qui est réduit au silence. Il a une fonction testimoniale et résistante." }
+    ],
+    keywords: ["crise", "destruction", "urgence", "typographie", "résistance"]
+  },
+  {
+    id: 7,
+    num: "Texte 7",
+    cat: "poesie",
+    oeuvre: "Mes forêts",
+    auteur: "Hélène Dorion",
+    titre: "Avant l'aube",
+    parcours: "Nature et intimité",
+    couleur: "poesie",
+    idea: "Poème cosmogonique : récit des origines du monde, du néant à la vie. La forêt comme lieu de naissance de la conscience. Mêle mythologies du monde entier (Zeus, Odin, Brahma…). La poésie comme re-création du monde.",
+    procedes: ["Registre épique", "Intertextualité mythologique", "Progression de l'absence à la plénitude", "Accumulation"],
+    axes: [
+      "La poésie comme acte cosmogonique — créer le monde par le langage",
+      "L'universalité des origines : dialogue entre les cultures",
+      "La nature comme berceau du vivant et du spirituel"
+    ],
+    questions: [
+      { q: "En quoi ce poème est-il cosmogonique ?", a: "Il raconte la création du monde depuis le néant absolu ('il n'y avait rien') jusqu'à l'émergence de la vie, en convoquant toutes les mythologies mondiales. La poésie imite l'acte divin de création." },
+      { q: "Pourquoi Dorion mêle-t-elle différentes mythologies ?", a: "Pour montrer l'universalité de la quête des origines — toutes les cultures ont cherché à expliquer le commencement. La forêt devient ainsi un symbole universel de vie et de mystère." }
+    ],
+    keywords: ["cosmogonie", "origines", "mythologie", "universel", "création"]
+  },
+  {
+    id: 8,
+    num: "Texte 8",
+    cat: "poesie",
+    oeuvre: "Ma Bohème",
+    auteur: "Arthur Rimbaud",
+    titre: "Cahier de Douai (1870)",
+    parcours: "Parcours associé — Nature et intimité",
+    couleur: "poesie",
+    idea: "Sonnet de Rimbaud célébrant la liberté vagabonde du poète. Malgré la pauvreté (souliers troués, pantalon déchiré), le poète est en communion avec la nature et l'inspiration. La bohème comme mode de vie poétique.",
+    procedes: ["Sonnet (forme classique)", "Ironie (pauvreté idéalisée)", "Personnification de la Muse", "Lexique de l'errance"],
+    axes: [
+      "La marginalité choisie : la pauvreté comme liberté poétique",
+      "La nature comme interlocutrice intime du poète",
+      "L'idéalisation romantique de l'errance bohémienne"
+    ],
+    questions: [
+      { q: "Comment Rimbaud transforme-t-il la pauvreté en idéal ?", a: "Par l'ironie et la légèreté : les souliers blessés deviennent 'des lyres', la Grande Ourse son 'auberge'. La misère matérielle est sublimée en liberté spirituelle et poétique." },
+      { q: "Quel est le rapport du poète à la nature dans ce sonnet ?", a: "La nature est intime et complice : les étoiles ont un 'doux frou-frou', la rosée est 'comme un vin de vigueur'. Le poète est en fusion avec le monde naturel, ce qui nourrit son inspiration." }
+    ],
+    keywords: ["vagabondage", "liberté", "bohème", "ironie", "sonnet", "marge choisie"]
+  },
+  {
+    id: 9,
+    num: "Texte 9",
+    cat: "idees",
+    oeuvre: "Entretiens sur la pluralité des mondes",
+    auteur: "Fontenelle",
+    titre: "Premier soir",
+    parcours: "Le goût de la science",
+    couleur: "idees",
+    idea: "Fontenelle compare la nature à un opéra dont on ne voit pas les coulisses. Les philosophes (comme les machinistes) cherchent à comprendre les mécanismes cachés. La Marquise apprend la science avec plaisir dans un cadre galant.",
+    procedes: ["Métaphore filée (nature = opéra)", "Dialogue pédagogique", "Analogie", "Vulgarisation scientifique"],
+    axes: [
+      "La métaphore de l'opéra : rendre la science accessible et plaisante",
+      "La philosophie des Lumières : observation et raison contre spéculation",
+      "La vulgarisation scientifique comme genre littéraire"
+    ],
+    questions: [
+      { q: "En quoi la métaphore de l'opéra est-elle efficace ?", a: "Elle rend le mécanisme scientifique concret et plaisant : la nature = le spectacle, les lois physiques = les machines cachées. Le lecteur comprend sans effort la distinction entre apparence et réalité scientifique." },
+      { q: "Quel est le rôle de la Marquise dans ce dialogue ?", a: "Elle représente le lecteur profane curieux et intelligent. Elle pose les bonnes questions, ce qui permet à l'auteur d'expliquer progressivement. Elle est aussi un argument : une femme peut comprendre la science." }
+    ],
+    keywords: ["métaphore", "vulgarisation", "Lumières", "raison", "dialogue galant"]
+  },
+  {
+    id: 10,
+    num: "Texte 10",
+    cat: "idees",
+    oeuvre: "Entretiens sur la pluralité des mondes",
+    auteur: "Fontenelle",
+    titre: "Deuxième soir",
+    parcours: "Le goût de la science",
+    couleur: "idees",
+    idea: "Discussion sur la possibilité d'un voyage vers la Lune. Fontenelle compare les progrès de la navigation aérienne à la navigation maritime. L'esprit scientifique : croire au progrès possible même si lointain.",
+    procedes: ["Analogie historique", "Ironie légère", "Argumentation par l'exemple", "Optimisme des Lumières"],
+    axes: [
+      "Le progrès comme idée centrale des Lumières",
+      "L'analogie maritime / aérienne comme outil de pensée",
+      "L'humour et la légèreté comme outils de persuasion scientifique"
+    ],
+    questions: [
+      { q: "Comment Fontenelle défend-il l'idée du progrès ?", a: "Par l'analogie avec la navigation : les premiers bateaux étaient des planches rudimentaires, les navires perfectionnés sont venus peu à peu. De même, le vol s'améliorera. L'histoire valide le progrès futur." },
+      { q: "Quel est le ton de ce passage ?", a: "Un ton léger et enjoué, ponctué d'ironie ('vous êtes insupportable'). Fontenelle rend la réflexion scientifique attrayante et mondaine — la science devient un jeu d'esprit plaisant." }
+    ],
+    keywords: ["progrès", "analogie", "optimisme", "Lumières", "vol", "humour"]
+  },
+  {
+    id: 11,
+    num: "Texte 11",
+    cat: "idees",
+    oeuvre: "Entretiens sur la pluralité des mondes",
+    auteur: "Fontenelle",
+    titre: "Sixième soir",
+    parcours: "Le goût de la science",
+    couleur: "idees",
+    idea: "La Marquise comprend que chaque étoile est un soleil avec ses propres planètes. Elle est prise de vertige face à l'immensité de l'univers. Fontenelle, lui, y trouve de la liberté. Conflit entre angoisse et émerveillement.",
+    procedes: ["Contraste entre les deux interlocuteurs", "Sublime", "Gradation (de l'angoisse à l'émerveillement)", "Ironie socratique"],
+    axes: [
+      "Le sublime scientifique : l'infini comme source de vertige et de beauté",
+      "Deux rapports au savoir : la peur du vide vs la joie de comprendre",
+      "La pluralité des mondes comme révolution de la pensée"
+    ],
+    questions: [
+      { q: "Pourquoi la Marquise est-elle effrayée et Fontenelle libéré ?", a: "La Marquise est angoissée par la perte de repères (l'homme n'est plus au centre). Fontenelle est libéré car l'immensité lui donne de l'air : 'je respire avec plus de liberté'. Le savoir peut émanciper au lieu d'effrayer." },
+      { q: "Qu'est-ce que le 'sublime' dans ce texte ?", a: "Le sentiment du sublime naît de la confrontation avec l'infini ('tout cet espace immense'). La Marquise éprouve l'angoisse propre au sublime. Fontenelle renverse cela en joie esthétique et intellectuelle." }
+    ],
+    keywords: ["sublime", "infini", "pluralité des mondes", "vertige", "émerveillement"]
+  },
+  {
+    id: 12,
+    num: "Texte 12",
+    cat: "idees",
+    oeuvre: "Micromégas",
+    auteur: "Voltaire",
+    titre: "Chapitre III — Voyage interplanétaire",
+    parcours: "Le goût de la science / Conte philosophique",
+    couleur: "idees",
+    idea: "Deux géants extraterrestres (Micromégas de Sirius et le Saturnien) voyagent dans le système solaire. Leur regard extérieur permet de relativiser la Terre et ses habitants. Satire et philosophie des Lumières.",
+    procedes: ["Ironie voltairienne", "Regard étranger (défamiliarisation)", "Hyperbole comique", "Intertextualité (Fontenelle, Newton)"],
+    axes: [
+      "Le voyage imaginaire comme prétexte philosophique et satirique",
+      "Le relativisme : la Terre vue de l'extérieur perd son importance",
+      "La science comme jeu intellectuel et outil de critique sociale"
+    ],
+    questions: [
+      { q: "Pourquoi Voltaire fait-il voyager des géants ?", a: "Pour créer un effet de défamiliarisation : vus par des êtres de plusieurs kilomètres, les humains et leurs certitudes deviennent minuscules et dérisoires. C'est un outil satirique classique des Lumières." },
+      { q: "Quel est le lien avec Fontenelle dans ce texte ?", a: "Voltaire reprend la pluralité des mondes et la relativité des points de vue. Mais là où Fontenelle vulgarise sincèrement, Voltaire ironise sur les prétentions humaines à l'universalité." }
+    ],
+    keywords: ["relativisme", "satire", "voyage imaginaire", "ironie", "défamiliarisation"]
+  },
+  {
+    id: 13,
+    num: "Texte 13",
+    cat: "theatre",
+    oeuvre: "Pour un oui ou pour un non",
+    auteur: "Nathalie Sarraute",
+    titre: "Scène d'exposition",
+    parcours: "Théâtre et dispute",
+    couleur: "theatre",
+    idea: "H.1 vient voir H.2 pour comprendre pourquoi leur amitié s'est distendue. La dispute porte sur un 'rien' — une phrase, un ton. Sarraute explore la violence cachée dans les échanges quotidiens.",
+    procedes: ["Dialogue elliptique", "Sous-texte / tropismes", "Didascalies minimales", "Personnages sans nom"],
+    axes: [
+      "Le 'rien' comme origine de la dispute : la violence du quotidien",
+      "Les tropismes : mouvements intérieurs qui se manifestent dans le langage",
+      "Le théâtre de l'ordinaire : l'extraordinaire dans le banal"
+    ],
+    questions: [
+      { q: "Pourquoi les personnages n'ont-ils pas de nom ?", a: "Pour les universaliser : leur conflit est celui de n'importe quelle amitié. Cela renforce aussi le caractère abstrait de la pièce : Sarraute s'intéresse aux mécanismes du langage plus qu'aux individus." },
+      { q: "Qu'est-ce qu'un 'tropisme' chez Sarraute ?", a: "C'est un mouvement intérieur imperceptible, une réaction instinctive face à autrui, qui se traduit dans de micro-variations du langage. La pièce montre comment ces tropismes invisibles brisent les relations." }
+    ],
+    keywords: ["tropisme", "dispute", "langage", "quotidien", "sous-texte"]
+  },
+  {
+    id: 14,
+    num: "Texte 14",
+    cat: "theatre",
+    oeuvre: "Pour un oui ou pour un non",
+    auteur: "Nathalie Sarraute",
+    titre: "L'intervention des témoins",
+    parcours: "Théâtre et dispute",
+    couleur: "theatre",
+    idea: "H.2 amène des témoins pour arbitrer le conflit. Mais les témoins ne comprennent pas vraiment, donnent des avis flous. H.2 révèle que H.1 'ne joue pas le jeu' — il se tient à l'écart, refuse de s'installer dans son univers.",
+    procedes: ["Mise en abyme", "Ironie dramatique", "Polyphonie", "Dialogue qui tourne en rond"],
+    axes: [
+      "L'impossibilité du tiers arbitre : personne ne peut vraiment comprendre",
+      "La vraie dispute : invasion de l'espace intérieur vs autonomie",
+      "Le langage comme champ de bataille : ce qu'on dit et ce qu'on veut dire"
+    ],
+    questions: [
+      { q: "Quel est le vrai sujet de la dispute dans cette scène ?", a: "H.2 reproche à H.1 de ne pas s'investir dans leur relation, de 'se tenir en marge'. H.1 refuse d'être 'absorbé' dans l'univers de H.2. La dispute porte sur les frontières de l'intimité et de l'autonomie." },
+      { q: "Pourquoi les témoins sont-ils inefficaces ?", a: "Parce que le conflit est trop subtil, trop intérieur pour être arbitré de l'extérieur. Leur incompréhension souligne que les tropismes sont par nature non-communicables." }
+    ],
+    keywords: ["témoins", "arbitrage", "autonomie", "intimité", "polyphonie"]
+  },
+  {
+    id: 15,
+    num: "Texte 15",
+    cat: "theatre",
+    oeuvre: "Pour un oui ou pour un non",
+    auteur: "Nathalie Sarraute",
+    titre: "Le conflit",
+    parcours: "Théâtre et dispute",
+    couleur: "theatre",
+    idea: "Le conflit s'expose clairement : deux 'camps', deux visions de la vie. H.1 représente 'ceux qui luttent, créent la vie vraie'. H.2 est du côté des 'ratés'. Le mot est brutal mais H.2 le retourne : il garde ses forces pour autre chose.",
+    procedes: ["Affrontement dialectique", "Mot-choc ('ratés')", "Répétition (eh bien...)", "Ellipse et suspension"],
+    axes: [
+      "La dispute comme révélation des valeurs : deux conceptions de la réussite",
+      "La violence du langage ordinaire : le mot 'raté'",
+      "L'impasse du dialogue : on parle mais on ne se comprend plus"
+    ],
+    questions: [
+      { q: "Que révèle le mot 'raté' dans cette scène ?", a: "Il révèle la violence latente de H.1 : en définissant H.2 comme 'raté', il impose sa vision du monde (réussite sociale = vraie vie). Le mot blesse précisément parce qu'il est dit sans le dire vraiment — H.1 laisse H.2 le formuler." },
+      { q: "Pourquoi H.2 refuse-t-il de 'garder des forces' pour la vie sociale ?", a: "C'est sa marginalité choisie : il préfère rester en retrait, garder son espace intérieur intact. Sa résistance est celle de quelqu'un qui refuse l'aliénation sociale — un personnage en marge au sens fort." }
+    ],
+    keywords: ["conflit", "valeurs", "violence", "marginalité choisie", "impasse"]
+  }
+];
+
+// Flashcard data
+const flashcards = [
+  { num: "Mon Livre", q: "Quel est le titre et l'auteur de votre oeuvre ?", a: "Les Belles Vies de Benoît Minville (2016, Sarbacane). Roman jeunesse : Vasco et Djib, deux ados de banlieue parisienne, passent l'été dans la Nièvre chez Tonton. Un été inoubliable de rencontres, premiers amours et transformation." },
+  { num: "Mon Livre", q: "Quel est le lien avec le parcours 'Personnages en marge' ?", a: "Vasco et Djib sont en marge socialement (banlieue, DDASS). Dylan est en marge psychologiquement (ses démons, son isolement). Minville montre que la marge n'est pas une fatalité : un été, des rencontres, peuvent tout changer. Comme Des Grieux dans Manon Lescaut, la rencontre avec l'altérité transforme le personnage." },
+  { num: "Mon Livre", q: "Qui est Tonton et quel est son rôle dans le roman ?", a: "Tonton est la figure paternelle de substitution : charismatique, sage, discret. Il transmet des valeurs (travail manuel, calme, amour de la nature) sans jamais moraliser. Il représente une autre façon de vivre, en marge de l'agitation urbaine, et c'est grâce à lui que les ados se transforment." },
+  { num: "Texte 1 — Manon Lescaut", q: "Quel est l'effet du coup de foudre sur Des Grieux dans 'La rencontre' ?", a: "Il transforme immédiatement un jeune homme sage et retenu en amoureux éperdu, prêt à tout quitter. La passion abolit la raison — c'est le début de sa marginalité." },
+  { num: "Texte 2 — Les retrouvailles", q: "Manon est-elle sincère ou manipulatrice dans les retrouvailles ?", a: "Prévost entretient l'ambiguïté. Elle pleure, refuse de justifier sa perfidie, mais sait exactement quoi dire pour reconquérir Des Grieux. C'est ce qui la rend fascinante comme personnage en marge." },
+  { num: "Texte 3 — La mort de Manon", q: "Comment Prévost représente-t-il la mort de Manon ?", a: "Par l'ellipse : 'Je la perdis'. La mort est indicible. Des Grieux renonce ensuite à vivre heureux — fidélité absolue au-delà de la mort. Fin tragique de la transgression." },
+  { num: "Texte 4 — L'Étranger", q: "En quoi Meursault est-il un personnage en marge ?", a: "Il ne ressent pas ce que la société attend — indifférence au mariage, à l'amour, à la mort. Sa marginalité est morale, non sociale. Il est 'étranger' à lui-même et aux codes humains." },
+  { num: "Texte 5 — Mes forêts (inaugural)", q: "Que représente la forêt dans le poème inaugural de Dorion ?", a: "La forêt = mémoire + temps + intériorité du sujet poétique. 'Mes forêts sont de longues traînées de temps.' La nature et le moi ne font qu'un — c'est le cœur du parcours Nature et intimité." },
+  { num: "Texte 6 — Mes forêts", q: "Comment la forme du poème 6 de Dorion reflète-t-elle la crise ?", a: "Typographie fragmentée, espaces dans les vers, anaphore 'il fait un temps' répétée. La forme mimétique le chaos : désordre formel = désordre du monde contemporain." },
+  { num: "Texte 7 — Avant l'aube", q: "Qu'est-ce qu'un poème cosmogonique ? Comment Dorion le pratique-t-elle ?", a: "Un poème qui raconte les origines du monde. Dorion part du néant ('il n'y avait rien') jusqu'à la vie, en convoquant toutes les mythologies (Zeus, Odin, Brahma). La poésie recrée le monde." },
+  { num: "Texte 8 — Ma Bohème (Rimbaud)", q: "Comment Rimbaud transforme-t-il la pauvreté en idéal poétique ?", a: "Par l'ironie et la métaphore : souliers blessés = lyres, Grande Ourse = auberge. La misère devient liberté spirituelle. La bohème est une marginalité choisie, condition du poète inspiré." },
+  { num: "Texte 9 — Fontenelle (1er soir)", q: "Quelle est la métaphore centrale du 1er soir de Fontenelle ?", a: "La nature = un opéra dont on ne voit pas les coulisses. Les philosophes = machinistes curieux. Cette métaphore rend la science accessible et plaisante — c'est l'esprit des Lumières." },
+  { num: "Texte 10 — Fontenelle (2e soir)", q: "Quelle analogie Fontenelle utilise-t-il pour défendre le progrès scientifique ?", a: "L'analogie maritime : les premiers bateaux étaient des planches, puis vinrent les navires. De même, le vol s'améliorera et on ira sur la Lune. L'histoire valide le progrès futur." },
+  { num: "Texte 11 — Fontenelle (6e soir)", q: "Pourquoi la Marquise est-elle effrayée et Fontenelle libéré face à l'infini ?", a: "La Marquise perd ses repères (l'homme n'est plus le centre). Fontenelle 'respire avec plus de liberté' : l'immensité est émancipatrice. Deux rapports au savoir : peur vs émerveillement." },
+  { num: "Texte 12 — Micromégas", q: "Quel est l'effet philosophique du regard des géants sur la Terre ?", a: "Défamiliarisation et relativisme : vue par des êtres de 2km, la Terre est minuscule. Les certitudes humaines deviennent dérisoires. C'est la satire voltairienne par le décalage de perspective." },
+  { num: "Texte 13 — Pour un oui ou pour un non (expo)", q: "Qu'est-ce qu'un 'tropisme' chez Sarraute ?", a: "Un mouvement intérieur imperceptible, réaction instinctive face à autrui, qui se traduit dans les micro-variations du langage. La pièce montre comment ces imperceptibles variations brisent les amitiés." },
+  { num: "Texte 14 — Pour un oui (témoins)", q: "Pourquoi les témoins sont-ils inefficaces dans la pièce de Sarraute ?", a: "Parce que le conflit est trop subtil et intérieur pour être arbitré de l'extérieur. Leur incompréhension souligne que les tropismes sont par nature non-communicables — le malentendu est structurel." },
+  { num: "Texte 15 — Pour un oui (conflit)", q: "Que révèle le mot 'raté' dans la scène du conflit ?", a: "La violence latente de H.1 : en laissant H.2 formuler le mot 'raté', il impose sa vision de la réussite sociale. C'est la brutalité du langage quotidien que Sarraute met à nu." },
+  { num: "Procédés clés", q: "Nommez 3 procédés littéraires et leur effet pour l'analyse.", a: "1. Anaphore : crée insistance et rythme (Dorion : 'mes forêts sont'). 2. Ellipse : ce qu'on ne dit pas est plus fort (mort de Manon). 3. Ironie : décalage entre dit et voulu (Voltaire, Rimbaud)." },
+  { num: "Comparaison", q: "Quel lien pouvez-vous faire entre Manon Lescaut et Les Belles Vies ?", a: "Les deux œuvres mettent en scène des personnages en marge de la société qui aspirent à une autre vie. Manon transgresse les codes moraux, les personnages de Kuperman transgressent les codes sociaux. Dans les deux cas, la marge est à la fois source de liberté et de souffrance." },
+  { num: "Méthode BAC", q: "Quelle est la structure d'une analyse linéaire réussie ?", a: "1. Introduction (parcours, œuvre, thèse). 2. Mouvements du texte (3 parties). 3. Pour chaque partie : citation → procédé nommé → interprétation. 4. Conclusion (enjeux de l'extrait). Toujours revenir au parcours !" }
+];
+
+// ============================================================
+// RENDER CARDS
+// ============================================================
+function catColor(cat) {
+  return { roman: 'roman', poesie: 'poesie', idees: 'idees', theatre: 'theatre' }[cat] || 'roman';
+}
+
+function catLabel(cat) {
+  return { roman: 'Roman', poesie: 'Poésie', idees: 'Idées', theatre: 'Théâtre' }[cat] || cat;
+}
+
+function buildCards() {
+  const grid = document.getElementById('textsGrid');
+  grid.innerHTML = '';
+  texts.forEach(t => {
+    const col = catColor(t.cat);
+    const card = document.createElement('div');
+    card.className = `text-card`;
+    card.dataset.cat = t.cat;
+    card.dataset.id = t.id;
+    card.innerHTML = `
+      <div class="card-header" style="border-left: 3px solid var(--${col});">
+        <div class="text-num num-${col}">${t.num}</div>
+        <div class="card-header-info">
+          <div class="card-oeuvre" style="color:var(--${col})">${t.oeuvre}</div>
+          <div class="card-auteur">${t.auteur}</div>
+          <div class="card-titre">${t.titre}</div>
+        </div>
+      </div>
+      <div class="card-body">
+        <span class="tag" style="color:var(--${col})">${catLabel(t.cat)} — ${t.parcours}</span>
+        <p class="main-idea">${t.idea}</p>
+        <div class="procedes-title">Procédés clés</div>
+        <div class="procedes-list">${t.procedes.map(p => `<span class="procede-tag p-${col}">${p}</span>`).join('')}</div>
+      </div>
+      <div class="card-footer">
+        ${t.keywords.map(k => `<span class="footer-pill">${k}</span>`).join('')}
+      </div>
+    `;
+    card.addEventListener('click', () => openModal(t));
+    grid.appendChild(card);
+  });
+}
+
+// ============================================================
+// MODAL
+// ============================================================
+let seenTexts = new Set();
+
+function openModal(t) {
+  seenTexts.add(t.id);
+  updateProgress();
+
+  const col = catColor(t.cat);
+  document.getElementById('modalTitle').textContent = `${t.oeuvre} — ${t.titre}`;
+  document.getElementById('modalTitle').style.color = `var(--${col})`;
+  document.getElementById('modalMeta').textContent = `${t.auteur} • ${t.parcours}`;
+
+  const body = document.getElementById('modalBody');
+  body.innerHTML = `
+    <div class="modal-section">
+      <h4>Idée principale</h4>
+      <p>${t.idea}</p>
+    </div>
+    <div class="modal-section">
+      <h4>Axes d'analyse</h4>
+      <ul>${t.axes.map(a => `<li>${a}</li>`).join('')}</ul>
+    </div>
+    <div class="modal-section">
+      <h4>Questions / Réponses</h4>
+      ${t.questions.map((q,i) => `
+        <div class="question-box"><p>❓ ${q.q}</p></div>
+        <button class="reveal-btn" onclick="toggleAnswer(${t.id}-${i}, this)">▶ Voir la réponse</button>
+        <div class="answer-box" id="ans-${t.id}-${i}"><p>✅ ${q.a}</p></div>
+      `).join('')}
+    </div>
+    <div class="modal-section">
+      <h4>Procédés &amp; mots-clés</h4>
+      <div class="procedes-list" style="margin-bottom:0.75rem">${t.procedes.map(p => `<span class="procede-tag p-${col}">${p}</span>`).join('')}</div>
+      <div class="procedes-list">${t.keywords.map(k => `<span class="footer-pill">${k}</span>`).join('')}</div>
+    </div>
+  `;
+
+  document.getElementById('modal').classList.add('open');
+}
+
+function toggleAnswer(id, btn) {
+  const box = document.getElementById('ans-' + id);
+  if (!box) return;
+  box.classList.toggle('open');
+  btn.textContent = box.classList.contains('open') ? '▼ Masquer' : '▶ Voir la réponse';
+}
+
+function closeModal(e) {
+  if (e.target === document.getElementById('modal')) {
+    document.getElementById('modal').classList.remove('open');
+  }
+}
+
+// ============================================================
+// FILTER
+// ============================================================
+function filterCards(cat, btn) {
+  // Hide livre section if not on livre tab
+  const livreSection = document.getElementById('livre-section');
+  livreSection.style.display = (cat === 'all' || cat === 'livre') ? 'block' : 'none';
+
+  document.querySelectorAll('.text-card').forEach(c => {
+    if (cat === 'all' || cat === 'livre') {
+      c.classList.remove('hidden');
+    } else {
+      c.classList.toggle('hidden', c.dataset.cat !== cat);
+    }
+  });
+
+  document.querySelectorAll('nav button').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ============================================================
+// PROGRESS
+// ============================================================
+function updateProgress() {
+  const fill = document.getElementById('progressFill');
+  const count = document.getElementById('progressCount');
+  const pct = (seenTexts.size / 15) * 100;
+  fill.style.width = pct + '%';
+  count.textContent = seenTexts.size + ' / 15';
+}
+
+function resetProgress() {
+  seenTexts.clear();
+  updateProgress();
+}
+
+// ============================================================
+// FLASHCARDS
+// ============================================================
+let fcIndex = 0;
+
+function renderFlashcard() {
+  const fc = flashcards[fcIndex];
+  document.getElementById('fcNum').textContent = fc.num;
+  document.getElementById('fcQuestion').textContent = fc.q;
+  document.getElementById('fcAnswer').textContent = fc.a;
+  document.getElementById('fcCounter').textContent = `Carte ${fcIndex + 1} / ${flashcards.length}`;
+  document.getElementById('flashcard').classList.remove('revealed');
+}
+
+function revealFlashcard() {
+  document.getElementById('flashcard').classList.toggle('revealed');
+}
+
+function nextCard() {
+  fcIndex = (fcIndex + 1) % flashcards.length;
+  renderFlashcard();
+}
+
+function prevCard() {
+  fcIndex = (fcIndex - 1 + flashcards.length) % flashcards.length;
+  renderFlashcard();
+}
+
+// ============================================================
+// MODE TOGGLE
+// ============================================================
+function setMode(mode, btn) {
+  document.getElementById('cards-mode').style.display = mode === 'cards' ? 'block' : 'none';
+  const fsec = document.getElementById('flashcard-section');
+  fsec.style.display = mode === 'flash' ? 'block' : 'none';
+  document.querySelectorAll('.mode-tab').forEach(b => b.classList.remove('active'));
+  btn.classList.add('active');
+}
+
+// ============================================================
+// EXPAND
+// ============================================================
+function toggleExpand(id) {
+  const el = document.getElementById(id);
+  el.style.display = el.style.display === 'none' ? 'block' : 'none';
+}
+
+// ============================================================
+// KEYBOARD
+// ============================================================
+document.addEventListener('keydown', e => {
+  if (e.key === 'Escape') document.getElementById('modal').classList.remove('open');
+  const fsec = document.getElementById('flashcard-section');
+  if (fsec.style.display === 'block') {
+    if (e.key === 'ArrowRight') nextCard();
+    if (e.key === 'ArrowLeft') prevCard();
+    if (e.key === ' ') { e.preventDefault(); revealFlashcard(); }
+  }
+});
+
+// ============================================================
+// INIT
+// ============================================================
+buildCards();
+renderFlashcard();
+</script>
+</body>
+</html>
